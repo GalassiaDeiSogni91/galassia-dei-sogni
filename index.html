@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galassia dei Sogni - Proprietà di Giuseppe Montanaro</title>
+    <style>
+        :root { 
+            --accent: #635bff; 
+            --accent-glow: #7a73ff;
+            --glass: rgba(10, 10, 10, 0.85); 
+            --neon: 0 0 25px var(--accent); 
+            --gold: #ffd700;
+        }
+
+        body { 
+            margin: 0; 
+            background: radial-gradient(circle at center, #0a0a1a 0%, #000000 100%); 
+            color: white; 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            overflow: hidden; 
+            height: 100vh; 
+        }
+        
+        #ui-layer {
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%;
+            display: flex; 
+            flex-direction: column; 
+            align-items: center;
+            pointer-events: none; 
+            z-index: 100;
+        }
+
+        header { 
+            margin-top: 45px; 
+            pointer-events: auto; 
+            text-align: center; 
+            width: 90%; 
+        }
+
+        h1 { 
+            font-size: clamp(2rem, 6vw, 3.5rem); 
+            letter-spacing: 12px; 
+            text-transform: uppercase; 
+            margin: 0; 
+            text-shadow: var(--neon); 
+            font-weight: 900;
+            background: linear-gradient(to bottom, #fff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .controls-row {
+            margin-top: 35px; 
+            display: flex; 
+            gap: 15px; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+            pointer-events: auto;
+        }
+
+        .custom-dropdown {
+            position: relative;
+            display: inline-block;
+            min-width: 220px;
+            text-align: left;
+        }
+
+        .dropdown-selected {
+            background: var(--glass);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 15px 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            backdrop-filter: blur(30px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+        }
+
+        .dropdown-selected:hover { border-color: var(--accent); box-shadow: 0 0 15px rgba(99, 91, 255, 0.3); }
+
+        .dropdown-options {
+            position: absolute;
+            top: 105%;
+            left: 0;
+            right: 0;
+            background: rgba(5, 5, 5, 0.95);
+            border: 1px solid var(--accent);
+            border-radius: 15px;
+            margin-top: 5px;
+            display: none;
+            max-height: 380px;
+            overflow-y: auto;
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+        }
+
+        .dropdown-options div {
+            padding: 14px 22px;
+            cursor: pointer;
+            transition: 0.3s;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .dropdown-options div:hover { background: var(--accent); color: white; }
+        .show { display: block !important; }
+
+        button, input {
+            background: var(--glass); 
+            color: white; 
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 15px 25px; 
+            border-radius: 15px; 
+            cursor: pointer; 
+            backdrop-filter: blur(30px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            font-size: 0.95rem; 
+            outline: none;
+            font-weight: 600;
+        }
+        
+        button:hover { 
+            background: rgba(255,255,255,0.1); 
+            transform: translateY(-3px); 
+            border-color: var(--accent);
+        }
+
+        .search-wrapper {
+            margin-top: 45px; 
+            display: flex; 
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            width: 100%; 
+            pointer-events: auto;
+        }
+
+        .search-bar {
+            background: rgba(255, 255, 255, 0.03); 
+            border: 1px solid rgba(99, 91, 255, 0.5);
+            border-radius: 50px; 
+            padding: 5px 35px; 
+            display: flex; 
+            align-items: center;
+            box-shadow: 0 0 40px rgba(0,0,0,0.5); 
+            backdrop-filter: blur(40px); 
+            width: 100%; 
+            max-width: 700px;
+            transition: 0.4s;
+        }
+
+        .search-bar:focus-within { border-color: var(--accent); box-shadow: var(--neon); }
+
+        .search-bar input { 
+            background: transparent !important; 
+            border: none !important; 
+            color: white; 
+            width: 100%; 
+            font-size: 1.1rem; 
+            padding: 15px; 
+            backdrop-filter: none;
+        }
+
+        .nav-tools {
+            display: flex;
+            gap: 15px;
+            margin-top: 5px;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.05);
+            font-size: 0.85rem;
+            padding: 12px 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-special {
+            background: linear-gradient(45deg, var(--accent), #a370ff);
+            border: none;
+            box-shadow: var(--neon);
+            animation: pulse-gold 3s infinite;
+        }
+
+        @keyframes pulse-gold {
+            0% { box-shadow: 0 0 0 0 rgba(99, 91, 255, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(99, 91, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 91, 255, 0); }
+        }
+
+        #buy-btn { 
+            background: linear-gradient(45deg, #635bff, #00d4ff);
+            border: none; 
+            font-weight: 800; 
+            box-shadow: var(--neon); 
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        #star-label {
+            position: absolute; 
+            background: rgba(5, 5, 15, 0.95); 
+            padding: 30px;
+            border: 1px solid var(--accent); 
+            border-radius: 30px; 
+            display: none;
+            pointer-events: auto; 
+            z-index: 500; 
+            box-shadow: 0 0 60px rgba(0,0,0,0.8), var(--neon);
+            width: 340px;
+            text-align: center;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .user-photo {
+            width: 110px; height: 110px; border-radius: 50%;
+            border: 3px solid var(--accent); margin-bottom: 20px;
+            object-fit: cover; box-shadow: var(--neon);
+        }
+
+        .eternal-dedication {
+            font-style: italic; color: #e0e0e0; margin: 18px 0;
+            font-size: 0.95rem; line-height: 1.6;
+            background: rgba(255,255,255,0.07); padding: 18px; border-radius: 18px;
+            border-left: 3px solid var(--accent);
+        }
+
+        .modal {
+            position: fixed; 
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%);
+            width: 85%; 
+            max-width: 680px; 
+            background: rgba(5,5,5,0.98);
+            border: 1px solid var(--accent); 
+            padding: 50px; 
+            border-radius: 40px;
+            display: none; 
+            z-index: 1000; 
+            pointer-events: auto;
+            text-align: center;
+            box-shadow: 0 0 100px rgba(0,0,0,1), var(--neon);
+        }
+
+        #footer-copy { 
+            position: absolute; 
+            bottom: 25px; 
+            width: 100%; 
+            text-align: center; 
+            font-size: 0.8rem; 
+            color: rgba(255,255,255,0.4); 
+            pointer-events: none; 
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        canvas { position: fixed; top: 0; left: 0; z-index: 1; }
+    </style>
+</head>
+<body>
+
+    <div id="star-label"></div>
+
+    <div id="ui-layer">
+        <header>
+            <h1 id="ui-title">Galassia dei Sogni</h1>
+            
+            <div class="controls-row">
+                <div class="custom-dropdown">
+                    <div class="dropdown-selected" onclick="toggleLangMenu()">
+                        <span id="cur-lang-text">🇮🇹 Italiano</span> <span>▼</span>
+                    </div>
+                    <div class="dropdown-options" id="lang-menu">
+                        <div onclick="selectLang('it', '🇮🇹 Italiano')">🇮🇹 Italiano</div>
+                        <div onclick="selectLang('en', '🇺🇸 English')">🇺🇸 English</div>
+                        <div onclick="selectLang('es', '🇪🇸 Español')">🇪🇸 Español</div>
+                        <div onclick="selectLang('fr', '🇫🇷 Français')">🇫🇷 Français</div>
+                        <div onclick="selectLang('de', '🇩🇪 Deutsch')">🇩🇪 Deutsch</div>
+                        <div onclick="selectLang('zh', '🇨🇳 中文')">🇨🇳 中文</div>
+                        <div onclick="selectLang('ar', '🇸🇦 العربية')">🇸🇦 العربية</div>
+                        <div onclick="selectLang('hi', '🇮🇳 हिन्दी')">🇮🇳 हिन्दी</div>
+                        <div onclick="selectLang('ja', '🇯🇵 日本語')">🇯🇵 日本語</div>
+                        <div onclick="selectLang('ru', '🇷🇺 Русский')">🇷🇺 Русский</div>
+                        <div onclick="selectLang('pt', '🇵🇹 Português')">🇵🇹 Português</div>
+                    </div>
+                </div>
+
+                <button id="btn-info" onclick="toggleModal(true)">Info ℹ️</button>
+                <button id="btn-audio" onclick="toggleAudio()" style="font-size: 1.2rem; min-width: 65px;">🔇</button>
+                <button id="buy-btn" onclick="window.open('https://buy.stripe.com/3cI00l5QZ8wx8i79r8g3600', '_blank')">BATTEZZA LA TUA STELLA</button>
+            </div>
+
+            <div class="search-wrapper">
+                <div class="search-bar">
+                    <input type="text" id="s-input" placeholder="CERCA LA TUA STELLA: Nome Cognome e Data di Nascita">
+                    <button onclick="zoomToStar()" style="background:transparent; border:none; padding:0 20px; font-size:1.8rem; cursor:pointer;">🚀</button>
+                </div>
+                
+                <div class="nav-tools">
+                    <button id="back-btn" class="nav-btn" onclick="goBackStar()">↩️ INDIETRO</button>
+                    <button id="explore-btn" class="nav-btn btn-special" onclick="exploreStars()">ESPLORA LE STELLE ✨</button>
+                    <button id="home-btn" class="nav-btn" onclick="resetView()">🏠 HOME</button>
+                </div>
+            </div>
+        </header>
+    </div>
+
+    <div id="m-info" class="modal">
+        <h2 id="modal-h" style="color:var(--accent); margin-top:0; letter-spacing:4px; font-size:2rem;">UN'EREDITÀ OLTRE LE STELLE</h2>
+        <div id="modal-p" style="text-align: justify; line-height: 1.8; margin: 30px 0; font-size: 1.1rem; white-space: pre-line; color:#ddd;"></div>
+        <div style="margin-top:30px; border-top:1px solid #333; padding-top:25px; font-size:0.85rem; color:#888; letter-spacing:1px;">
+            © 2026 Giuseppe Montanaro - Proprietà Intellettuale Registrata.<br>
+            Tutti i diritti sono riservati.
+        </div>
+        <button id="btn-close" onclick="toggleModal(false)" style="margin-top:40px; width:100%; font-weight:bold; background: var(--accent); box-shadow: var(--neon); text-transform:uppercase; letter-spacing:2px;">INIZIA IL VIAGGIO ETERNO</button>
+    </div>
+
+    <div id="footer-copy">© 2026 Giuseppe Montanaro - Creatore dell'Archivio Galattico</div>
+    
+    <audio id="bg-music" loop><source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3" type="audio/mpeg"></audio>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        let scene, camera, renderer, starField, raycaster, mouse;
+        let selectedLang = 'it';
+        let registeredStars = []; 
+        let historyStack = [];
+        let isAnimating = false;
+        
+        const starsDatabase = [
+            { 
+                name: "GINEVRA", surname: "MONTANARO", bday: "07.11.2024", parent: "Giuseppe Montanaro",
+                creationDate: "11.01.2026", creationTime: "03:45",
+                dedication: "Alla luce dei miei occhi, che il tuo cammino sia sempre guidato dalle stelle più belle.",
+                photo: "https://i.pravatar.cc/150?u=ginevra",
+                audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+                x: 60, y: 35, z: -110 
+            },
+            { name: "MARCO", surname: "ROSSI", bday: "15.05.1985", parent: "Elena Rossi", creationDate: "12.01.2026", creationTime: "10:30", dedication: "Per l'uomo della mia vita. Sei il mio porto sicuro.", photo: "https://i.pravatar.cc/150?u=marco", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3", x: -80, y: 50, z: -150 },
+            { name: "ANTONIO", surname: "ESPOSITO", bday: "22.09.1940", parent: "Famiglia Esposito", creationDate: "12.01.2026", creationTime: "11:15", dedication: "In ricordo del caro nonno. La tua luce non si spegnerà mai.", photo: "https://i.pravatar.cc/150?u=antonio", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3", x: 120, y: -40, z: -200 },
+            { name: "SARA", surname: "BIANCHI", bday: "03.02.2010", parent: "Paolo Bianchi", creationDate: "12.01.2026", creationTime: "14:20", dedication: "Alla nostra piccola campionessa. Punta sempre in alto!", photo: "https://i.pravatar.cc/150?u=sara", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3", x: -150, y: -80, z: -180 },
+            { name: "LUCA", surname: "MORETTI", bday: "12.12.1998", parent: "Chiara Moretti", creationDate: "12.01.2026", creationTime: "16:45", dedication: "Al mio compagno di vita. Un pezzetto di cielo tutto tuo.", photo: "https://i.pravatar.cc/150?u=luca", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3", x: 40, y: 100, z: -130 },
+            { name: "GIOVANNI", surname: "RICCI", bday: "30.06.1955", parent: "Maria Ricci", creationDate: "12.01.2026", creationTime: "18:00", dedication: "A mio marito Giovanni. Ti amo immensamente, per sempre.", photo: "https://i.pravatar.cc/150?u=giovanni", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3", x: -200, y: 20, z: -250 },
+            { name: "ELISA", surname: "FERRARI", bday: "25.12.2023", parent: "Roberto Ferrari", creationDate: "12.01.2026", creationTime: "20:30", dedication: "Il tuo primo regalo stellare. Benvenuta Elisa!", photo: "https://i.pravatar.cc/150?u=elisa", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3", x: 180, y: 60, z: -100 },
+            { name: "MATTEO", surname: "ROMANO", bday: "08.08.1992", parent: "Sofia Romano", creationDate: "12.01.2026", creationTime: "21:10", dedication: "Buon compleanno amore! Brilla forte come questa stella.", photo: "https://i.pravatar.cc/150?u=matteo", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3", x: -30, y: -120, z: -160 },
+            { name: "ANNA", surname: "GENTILE", bday: "14.07.1932", parent: "Luigi Gentile", creationDate: "12.01.2026", creationTime: "22:00", dedication: "Alla mamma. Il cuore della nostra famiglia ora è nel cielo.", photo: "https://i.pravatar.cc/150?u=anna", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3", x: 250, y: -10, z: -220 },
+            { name: "DAVIDE", surname: "COSTA", bday: "19.04.2005", parent: "Stefano Costa", creationDate: "12.01.2026", creationTime: "23:30", dedication: "Segui sempre i tuoi sogni, Davide. Siamo orgogliosi di te.", photo: "https://i.pravatar.cc/150?u=davide", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3", x: -100, y: 150, z: -140 },
+            { name: "VALENTINA", surname: "BRUNI", bday: "14.02.2000", parent: "Andrea Bruni", creationDate: "12.01.2026", creationTime: "00:05", dedication: "Per San Valentino. Sei la mia stella preferita.", photo: "https://i.pravatar.cc/150?u=valentina", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", x: 10, y: -60, z: -190 }
+        ];
+
+        const dictionary = {
+            it: { 
+                title: "Galassia dei Sogni", 
+                search: "CERCA LA TUA STELLA: Nome Cognome e Data di Nascita", 
+                buy: "BATTEZZA LA TUA STELLA", 
+                info: "Info ℹ️", 
+                modH: "UN'EREDITÀ OLTRE LE STELLE", 
+                modP: "La Galassia dei Sogni è una capsula del tempo digitale progettata per sfidare l'eternità. Battezzare una stella non è solo un gesto simbolico, ma un modo solenne per incidere un nome, un volto e un'emozione nel tessuto stesso dell'universo.\n\nOgni stella è un ponte tra il passato e il futuro, un archivio indistruttibile che permetterà alle generazioni a venire di ritrovare la luce di chi hanno amato. È l'unico regalo che non invecchia, non sbiadisce e brilla per sempre.\n\n✨ Non regalare un semplice oggetto, regala l'immortalità. Entra a far parte del firmamento oggi stesso.",
+                close: "INIZIA IL VIAGGIO ETERNO", 
+                explore: "ESPLORA LE STELLE ✨",
+                back: "↩️ INDIETRO",
+                home: "🏠 HOME"
+            },
+            en: { 
+                title: "Galaxy of Dreams", 
+                search: "SEARCH YOUR STAR: Name Surname and Birth Date", 
+                buy: "NAME YOUR STAR", 
+                info: "Info ℹ️", 
+                modH: "A LEGACY BEYOND THE STARS", 
+                modP: "The Galaxy of Dreams is a digital time capsule designed to defy eternity. Naming a star is a solemn way to engrave a name and an emotion into the universe.\n\nEvery star is a bridge between past and future. It is the only gift that never ages and shines forever.\n\n✨ Don't just give an object, give immortality.",
+                close: "START ETERNAL JOURNEY", 
+                explore: "EXPLORE STARS ✨",
+                back: "↩️ BACK",
+                home: "🏠 HOME"
+            },
+            es: { 
+                title: "Galaxia de los Sueños", 
+                search: "BUSCA TU ESTRELLA: Nombre, Apellido y Fecha de Nacimiento", 
+                buy: "NOMBRA TU ESTRELLA", 
+                info: "Info ℹ️", 
+                modH: "UN LEGADO MÁS ALLÁ DE LAS ESTRELLAS", 
+                modP: "La Galaxia de los Sueños es una cápsula del tiempo digital diseñada para desafiar la eternidad. Nombrar una estrella es una forma solemne de grabar un nombre y una emoción en el universo.\n\nCada estrella es un puente entre el pasado y el futuro. Es el único regalo que nunca envejece y brilla para siempre.\n\n✨ No regales un simple objeto, regala la inmortalidad.", 
+                close: "INICIAR VIAJE ETERNO", 
+                explore: "EXPLORAR ESTRELLAS ✨", 
+                back: "↩️ ATRÁS", 
+                home: "🏠 INICIO" 
+            },
+            fr: { 
+                title: "Galaxie des Rêves", 
+                search: "CHERCHEZ VOTRE ÉTOILE: Nom, Prénom et Date de Naissance", 
+                buy: "NOMMEZ VOTRE ÉTOILE", 
+                info: "Info ℹ️", 
+                modH: "UN HÉRITAGE AU-DELÀ DES ÉTOILES", 
+                modP: "La Galaxie des Rêves est une capsule temporelle numérique conçue pour défier l'éternité. Nommer une étoile est une manière solennelle de graver un nom et une émotion dans l'univers.\n\nChaque étoile est un pont entre le passé et le futur. C'est le seul cadeau qui ne vieillit jamais et brille pour toujours.\n\n✨ Ne donnez pas un simple objet, donnez l'immortalité.", 
+                close: "COMMENCER LE VOYAGE ÉTERNEL", 
+                explore: "EXPLORER LES ÉTOILES ✨", 
+                back: "↩️ RETOUR", 
+                home: "🏠 ACCUEIL" 
+            },
+            de: { 
+                title: "Galaxie der Träume", 
+                search: "SUCHE DEINEN STERN: Vorname, Nachname und Geburtsdatum", 
+                buy: "TAUFE DEINEN STERN", 
+                info: "Info ℹ️", 
+                modH: "EIN ERBE JENSEITS DER STERNE", 
+                modP: "Die Galaxie der Träume ist eine digitale Zeitkapsel, die entwickelt wurde, um der Ewigkeit zu trotzen. Einen Stern zu benennen ist eine feierliche Art, einen Namen und eine Emotion in das Universum einzugravieren.\n\nJeder Stern ist eine Brücke zwischen Vergangenheit und Zukunft. Es ist das einzige Geschenk, das niemals altert und ewig strahlt.\n\n✨ Schenken Sie nicht nur ein Objekt, schenken Sie Unsterblichkeit.", 
+                close: "EWIGE REISE STARTEN", 
+                explore: "STERNE ERKUNDEN ✨", 
+                back: "↩️ ZURÜCK", 
+                home: "🏠 HOME" 
+            },
+            zh: { 
+                title: "梦想银河", 
+                search: "搜索您的星星：姓名和出生日期", 
+                buy: "命名您的星星", 
+                info: "信息 ℹ️", 
+                modH: "超越星辰的传承", 
+                modP: "梦想银河是一个旨在挑战永恒的数字时间囊。命名一颗星星是将名字和情感刻入宇宙的庄严方式。\n\n每颗星星都是过去与未来的桥梁。它是唯一一份永不褪色、永远闪耀的礼物。\n\n✨ 不要只送一件物品，送一份永恒。", 
+                close: "开始永恒之旅", 
+                explore: "探索星辰 ✨", 
+                back: "↩️ 返回", 
+                home: "🏠 首页" 
+            },
+            ar: { 
+                title: "مجرة الأحلام", 
+                search: "ابحث عن نجمك: الاسم وتاريخ الميلاد", 
+                buy: "سمِّ نجمك", 
+                info: "معلومات ℹ️", 
+                modH: "إرث يتجاوز النجوم", 
+                modP: "مجرة الأحلام هي كبسولة زمنية رقمية مصممة لتحدي الأبدية. تسمية نجم هي طريقة مهيبة لنقش اسم وعاطفة في الكون.\n\nكل نجم هو جسر بين الماضي والمستقبل. إنها الهدية الوحيدة التي لا تشيخ أبدًا وتشرق إلى الأبد.\n\n✨ لا تهدِ مجرد شيء، بل اهدِ الخلود.", 
+                close: "ابدأ الرحلة الأبدية", 
+                explore: "استكشف النجوم ✨", 
+                back: "↩️ عودة", 
+                home: "🏠 الرئيسية" 
+            },
+            hi: { 
+                title: "सपनों की आकाशगंगा", 
+                search: "अपना तारा खोजें: नाम और जन्म तिथि", 
+                buy: "अपने तारे को नाम दें", 
+                info: "जानकारी ℹ️", 
+                modH: "सितारों से परे एक विरासत", 
+                modP: "सपनों की आकाशगंगा एक डिजिटल टाइम कैप्सूल है जिसे अनंत काल को चुनौती देने के लिए डिज़ाइन किया गया है। एक तारे का नाम रखना ब्रह्मांड में एक नाम और भावना को अंकित करने का एक गंभीर तरीका है।\n\nप्रत्येक तारा अतीत और भविष्य के बीच एक सेतु है। यह एकमात्र ऐसा उपहार है जो कभी पुराना नहीं होता और हमेशा चमकता रहता है।\n\n✨ केवल एक वस्तु न दें, अमरता दें।", 
+                close: "शाश्वत यात्रा शुरू करें", 
+                explore: "तारे खोजें ✨", 
+                back: "↩️ पीछे", 
+                home: "🏠 होम" 
+            },
+            ja: { 
+                title: "夢の銀河", 
+                search: "星を探す：名前と生年月日", 
+                buy: "星に命名する", 
+                info: "情報 ℹ️", 
+                modH: "星を越えた遺産", 
+                modP: "夢の銀河は、永遠に挑むために設計されたデジタルタイムカプセルです。星に名前を付けることは、宇宙に名前と感情を刻む厳粛な方法です。\n\nどの星も過去と未来の架け橋です。それは決して古びることなく、永遠に輝き続ける唯一の贈り物です。\n\n✨ 単なる物ではなく、不滅を贈りましょう。", 
+                close: "永遠の旅を始める", 
+                explore: "星を探索する ✨", 
+                back: "↩️ 戻る", 
+                home: "🏠 ホーム" 
+            },
+            ru: { 
+                title: "Галактика Мечты", 
+                search: "НАЙТИ СВОЮ ЗВЕЗДУ: Имя, Фамилия и Дата рождения", 
+                buy: "НАЗОВИ СВОЮ ЗВЕЗДУ", 
+                info: "Инфо ℹ️", 
+                modH: "НАСЛЕДИЕ ЗА ПРЕДЕЛАМИ ЗВЕЗД", 
+                modP: "Галактика Мечты — это цифровая капсула времени, созданная, чтобы бросить вызов вечности. Назвать звезду — это торжественный способ запечатлеть имя и эмоции во Вселенной.\n\nКаждая звезда — это мост между прошлым и будущим. Это единственный подарок, который никогда не стареет и сияет вечно.\n\n✨ Не дарите просто вещь, подарите бессмертие.", 
+                close: "НАЧАТЬ ВЕЧНОЕ ПУТЕШЕСТВИЕ", 
+                explore: "ИССЛЕДОВАТЬ ЗВЕЗДЫ ✨", 
+                back: "↩️ НАЗАД", 
+                home: "🏠 ГЛАВНАЯ" 
+            },
+            pt: { 
+                title: "Galáxia dos Sonhos", 
+                search: "PROCURE SUA ESTRELA: Nome, Sobrenome e Data de Nascimento", 
+                buy: "BATEIZE SUA ESTRELA", 
+                info: "Info ℹ️", 
+                modH: "UM LEGADO ALÉM DAS ESTRELAS", 
+                modP: "A Galáxia dos Sonhos é uma cápsula do tempo digital projetada para desafiar a eternidade. Batizar uma estrela é uma forma solene de gravar um nome e uma emoção no universo.\n\nCada estrela é uma ponte entre o passado e o futuro. É o único presente que nunca envelhece e brilha para sempre.\n\n✨ Não dê um simples objeto, dê a imortalidade.", 
+                close: "INICIAR JORNADA ETERNA", 
+                explore: "EXPLORAR ESTRELAS ✨", 
+                back: "↩️ VOLTAR", 
+                home: "🏠 INÍCIO" 
+            }
+        };
+
+        function toggleLangMenu() { document.getElementById('lang-menu').classList.toggle('show'); }
+        
+        function selectLang(lang, label) {
+            selectedLang = lang;
+            document.getElementById('cur-lang-text').innerText = label;
+            document.getElementById('lang-menu').classList.remove('show');
+            applyTranslations();
+        }
+
+        function initGalaxy() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 3000);
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            document.body.appendChild(renderer.domElement);
+
+            const starGeo = new THREE.BufferGeometry();
+            const starPos = [];
+            for(let i=0; i<18000; i++) starPos.push((Math.random()-0.5)*2000, (Math.random()-0.5)*2000, (Math.random()-0.5)*2000);
+            starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+            starField = new THREE.Points(starGeo, new THREE.PointsMaterial({color: 0xffffff, size: 0.8, transparent: true, opacity: 0.6}));
+            scene.add(starField);
+
+            starsDatabase.forEach(data => {
+                const group = new THREE.Group();
+                const core = new THREE.Mesh(new THREE.SphereGeometry(2.5, 32, 32), new THREE.MeshBasicMaterial({color: 0xffffff}));
+                const glow = new THREE.Mesh(new THREE.SphereGeometry(5.5, 32, 32), new THREE.MeshBasicMaterial({color: 0x635bff, transparent: true, opacity: 0.4}));
+                group.add(core); group.add(glow);
+                group.position.set(data.x, data.y, data.z);
+                group.userData = data;
+                scene.add(group);
+                registeredStars.push(group);
+            });
+
+            camera.position.z = 280;
+            raycaster = new THREE.Raycaster(); mouse = new THREE.Vector2();
+            
+            window.addEventListener('click', () => {
+                const m = document.getElementById('bg-music');
+                if(m.paused) { m.play(); document.getElementById('btn-audio').innerText = "🔊"; }
+            }, { once: true });
+
+            window.addEventListener('mousemove', handleInteraction);
+            window.addEventListener('resize', onWindowResize);
+            applyTranslations();
+            runAnimation();
+        }
+
+        function applyTranslations() {
+            const lang = selectedLang;
+            const content = dictionary[lang] || dictionary['it'];
+            document.getElementById('ui-title').innerText = content.title;
+            document.getElementById('s-input').placeholder = content.search;
+            document.getElementById('buy-btn').innerText = content.buy;
+            document.getElementById('btn-info').innerText = content.info;
+            document.getElementById('modal-h').innerText = content.modH;
+            document.getElementById('modal-p').innerText = content.modP;
+            document.getElementById('btn-close').innerText = content.close;
+            document.getElementById('explore-btn').innerText = content.explore;
+            document.getElementById('back-btn').innerText = content.back;
+            document.getElementById('home-btn').innerText = content.home;
+        }
+
+        function handleInteraction(event) {
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(mouse, camera);
+            const found = raycaster.intersectObjects(scene.children, true);
+            const label = document.getElementById('star-label');
+            
+            if (found.length > 0) {
+                let obj = found[0].object;
+                while(obj.parent && !obj.userData.name) obj = obj.parent;
+                if(obj.userData.name) {
+                    const s = obj.userData;
+                    label.style.display = 'block';
+                    label.style.left = (event.clientX + 25) + 'px';
+                    label.style.top = (event.clientY - 160) + 'px';
+                    label.innerHTML = `
+                        <div style="color:var(--gold); font-weight:bold; font-size:0.75rem; margin-bottom:12px; letter-spacing:3px;">CERTIFICATO STELLARE</div>
+                        <img src="${s.photo}" class="user-photo">
+                        <div style="font-size:1.6rem; font-weight:900; margin-bottom:5px;">${s.name} ${s.surname}</div>
+                        <div style="font-size:0.9rem; opacity:0.7; color:var(--accent); font-weight:bold;">${s.bday}</div>
+                        <div class="eternal-dedication">"${s.dedication}"</div>
+                        <audio controls style="width:100%; height:35px; margin-top:10px;"><source src="${s.audio}" type="audio/mpeg"></audio>
+                        <div style="font-size:0.65rem; margin-top:20px; opacity:0.5; border-top:1px solid rgba(255,255,255,0.1); padding-top:10px;">
+                            CUSTODE: ${s.parent.toUpperCase()}<br>
+                            REGISTRO: ${s.creationDate} • ${s.creationTime}
+                        </div>
+                    `;
+                    return;
+                }
+            }
+            if(!event.target.closest('#star-label')) label.style.display = 'none';
+        }
+
+        function smoothMove(x, y, z) {
+            if(isAnimating) return;
+            isAnimating = true;
+            const duration = 2500;
+            const startPos = camera.position.clone();
+            const endPos = new THREE.Vector3(x, y, z + 55);
+            let start = null;
+
+            function anim(time) {
+                if(!start) start = time;
+                let progress = (time - start) / duration;
+                let ease = progress < 0.5 ? 2 * progress * progress : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+                if(progress > 1) progress = 1;
+                camera.position.lerpVectors(startPos, endPos, ease);
+                camera.lookAt(x, y, z);
+                if(progress < 1) requestAnimationFrame(anim);
+                else isAnimating = false;
+            }
+            requestAnimationFrame(anim);
+        }
+
+        function zoomToStar(specificStar = null) {
+            let target = specificStar;
+            if(!target) {
+                let rawInput = document.getElementById('s-input').value.toUpperCase().replace(/[\s\.]/g, '');
+                if(!rawInput) return;
+                target = starsDatabase.find(s => (s.name + s.surname + s.bday).replace(/[\s\.]/g, '').toUpperCase().includes(rawInput));
+            }
+            
+            if(target) {
+                historyStack.push({x: camera.position.x, y: camera.position.y, z: camera.position.z - 55});
+                if(historyStack.length > 15) historyStack.shift();
+                smoothMove(target.x, target.y, target.z);
+            } else { alert("Nessuna stella trovata nel registro attuale."); }
+        }
+
+        function exploreStars() {
+            const randomStar = starsDatabase[Math.floor(Math.random() * starsDatabase.length)];
+            zoomToStar(randomStar);
+        }
+
+        function goBackStar() {
+            if(historyStack.length > 0) {
+                const lastPos = historyStack.pop();
+                smoothMove(lastPos.x, lastPos.y, lastPos.z - 55);
+            }
+        }
+
+        function resetView() {
+            historyStack = [];
+            smoothMove(0, 0, 230);
+        }
+
+        function runAnimation() {
+            requestAnimationFrame(runAnimation);
+            starField.rotation.y += 0.0002;
+            registeredStars.forEach(star => {
+                star.rotation.y += 0.025;
+                const scale = 1 + Math.sin(Date.now() * 0.002) * 0.12;
+                star.children[1].scale.set(scale, scale, scale);
+            });
+            renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function toggleModal(state) { document.getElementById('m-info').style.display = state ? 'block' : 'none'; }
+        
+        function toggleAudio() {
+            const m = document.getElementById('bg-music');
+            const b = document.getElementById('btn-audio');
+            if (m.paused) { m.play(); b.innerText = "🔊"; } else { m.pause(); b.innerText = "🔇"; }
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.closest('.custom-dropdown')) {
+                document.getElementById('lang-menu').classList.remove('show');
+            }
+        }
+
+        window.onload = initGalaxy;
+    </script>
+</body>
+</html>
